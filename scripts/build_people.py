@@ -47,6 +47,11 @@ def add(name, dept, group, sub=""):
 wb = openpyxl.load_workbook(sys.argv[1], data_only=True)
 sheet = lambda n: next(ws for ws in wb if ws.title.strip() == n)
 
+# Test department for trying the flow before the event (remove these lines when done)
+TEST_NAMES = ["Nipun", "Achira", "Rajana"]
+for n in TEST_NAMES:
+    add(n, "Test", "Test")
+
 # Senior Management: number | name
 for r in sheet("Senior Management").iter_rows(min_row=3, values_only=True):
     if isinstance(r[0], (int, float)):
@@ -97,7 +102,7 @@ def sort_name(n):
     return re.sub(r"^(mr|mrs|ms|miss|dr)\.?\s*", "", n.lower())
 
 
-people.sort(key=lambda p: ([x["id"] for x in departments].index(slug(p["dept"])), sort_name(p["name"])))
+people.sort(key=lambda p: ([x["id"] for x in departments].index(slug(p["dept"])), (TEST_NAMES.index(p["name"]) if p["dept"] == "Test" else 0, sort_name(p["name"]))))
 for p in people:
     p["dept"] = slug(p["dept"])
     del p["group"]
