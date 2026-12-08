@@ -21,6 +21,7 @@ export default async function handler(req, res) {
     }
     send(res, 200, { ok: true, person: info, time: result.claim.time });
   } catch (e) {
+    console.error('[photobooth]', e);
     send(res, 500, { error: 'Could not save. Please try again.' });
   }
 }

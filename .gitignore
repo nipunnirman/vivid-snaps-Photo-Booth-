@@ -2,4 +2,7 @@ node_modules/
 data/claims.local.json
 .vercel
 .env*
+!.env.example
 .DS_Store
+"Copy of SHL Employee Count.xlsx"
+*.xlsx

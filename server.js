@@ -3,9 +3,18 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import people from './api/people.js';
-import claim from './api/claim.js';
-import admin from './api/admin.js';
+
+// Load .env (MONGODB_URI, ADMIN_PIN…) before the API modules read process.env
+try {
+  for (const line of fs.readFileSync('.env', 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
+    if (m && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2');
+  }
+} catch { /* no .env file: fine */ }
+
+const { default: people } = await import('./api/people.js');
+const { default: claim } = await import('./api/claim.js');
+const { default: admin } = await import('./api/admin.js');
 
 const routes = { '/api/people': people, '/api/claim': claim, '/api/admin': admin };
 const PUBLIC = path.join(process.cwd(), 'public');
@@ -26,4 +35,4 @@ http.createServer(async (req, res) => {
     res.setHeader('Content-Type', (TYPES[path.extname(file)] || 'application/octet-stream') + '; charset=utf-8');
     res.end(data);
   });
-}).listen(PORT, () => console.log(`Photo booth running → http://localhost:${PORT}  (admin: /admin, PIN 1234 locally)`));
+}).listen(PORT, () => console.log(`Photo booth running → http://localhost:${PORT}  (admin: /admin)  storage: ${process.env.MONGODB_URI ? 'MongoDB' : 'local JSON file'}`));

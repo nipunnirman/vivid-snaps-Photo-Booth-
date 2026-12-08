@@ -13,6 +13,7 @@ export default async function handler(req, res) {
     for (const [id, c] of Object.entries(claims)) claimed[id] = c.time;
     send(res, 200, { departments, people, claimed });
   } catch (e) {
+    console.error('[photobooth]', e);
     send(res, 500, { error: 'Could not load the list. Please try again.' });
   }
 }

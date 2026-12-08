@@ -29,6 +29,7 @@ export default async function handler(req, res) {
     }
     send(res, 405, { error: 'Method not allowed' });
   } catch (e) {
+    console.error('[photobooth]', e);
     send(res, 500, { error: 'Server error. Please try again.' });
   }
 }
