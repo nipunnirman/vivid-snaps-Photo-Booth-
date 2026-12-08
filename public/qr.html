@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vivid Snaps · Scan to collect your photo</title>
+<link rel="stylesheet" href="/styles.css">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<style>
+  body { min-height: 100vh; display: grid; place-items: center; }
+  .poster { text-align: center; padding: 40px 30px; max-width: 560px; }
+  .poster .brand { justify-content: center; margin-bottom: 30px; }
+  h1 { font-size: 44px; letter-spacing: -0.03em; line-height: 1.05; margin: 0 0 10px; }
+  p { color: var(--muted); font-size: 18px; margin: 0 0 30px; }
+  .qr { background: #fff; padding: 22px; border-radius: 24px; display: inline-block; box-shadow: 0 0 0 6px var(--accent), 0 30px 80px rgba(255,106,61,.25); }
+  .qr img, .qr svg { display: block; width: 320px; height: 320px; }
+  .steps { display: flex; justify-content: center; gap: 22px; margin: 34px 0 10px; color: var(--text); font-size: 15px; flex-wrap: wrap; }
+  .steps b { color: var(--accent-2); }
+  .url { font-size: 13px; color: var(--muted); margin-top: 18px; word-break: break-all; }
+  .tools { margin-top: 26px; display: flex; gap: 8px; justify-content: center; }
+  @media print {
+    :root { --bg: #fff; --text: #111; --muted: #555; }
+    .tools { display: none; }
+    .qr { box-shadow: 0 0 0 6px #111; }
+  }
+</style>
+</head>
+<body>
+<div class="poster">
+  <div class="brand"><div class="brand-mark"></div><div style="text-align:left"><div class="brand-name">Vivid Snaps</div><div class="brand-sub">Photo Booth</div></div></div>
+  <h1>Scan to collect<br>your photo</h1>
+  <p>Open your phone camera and point it at the code.</p>
+  <div class="qr" id="qr"></div>
+  <div class="steps"><span><b>1</b> Department</span><span><b>2</b> Your name</span><span><b>3</b> Press OK</span></div>
+  <div class="url" id="url"></div>
+  <div class="tools">
+    <button class="btn btn-primary btn-sm" onclick="print()">Print</button>
+    <button class="btn btn-ghost btn-sm" id="dl">Download QR (SVG)</button>
+  </div>
+</div>
+<script>
+  const target = location.origin + '/';
+  document.getElementById('url').textContent = target;
+  const qr = qrcode(0, 'M');
+  qr.addData(target);
+  qr.make();
+  const svg = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  document.getElementById('qr').innerHTML = svg;
+  document.getElementById('dl').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+    a.download = 'photo-booth-qr.svg';
+    a.click();
+  };
+</script>
+</body>
+</html>

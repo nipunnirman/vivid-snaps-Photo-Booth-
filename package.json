@@ -1,0 +1,13 @@
+{
+  "name": "vivid-snaps-photo-booth",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QR check-in for photo booth pickups: guests pick department and name, staff see who collected and when.",
+  "type": "module",
+  "scripts": {
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

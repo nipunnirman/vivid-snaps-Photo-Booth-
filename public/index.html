@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e0c0b">
+<title>Vivid Snaps · Collect your photo</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .wrap { max-width: 520px; margin: 0 auto; padding: 20px 18px 120px; }
+  header { padding: 6px 0 22px; }
+  .hero h1 { font-size: 30px; line-height: 1.1; letter-spacing: -0.03em; margin: 0 0 6px; }
+  .hero p { margin: 0 0 22px; color: var(--muted); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; }
+  .names { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+  .name { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; background: var(--panel-2); border: 1.5px solid transparent; border-radius: 12px; padding: 13px 14px; }
+  .name .dot { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; display: grid; place-items: center; }
+  .name.sel { border-color: var(--accent); background: #2c1f19; }
+  .name.sel .dot { border-color: var(--accent); }
+  .name.sel .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); }
+  .name .t { flex: 1; min-width: 0; }
+  .name .n { font-weight: 600; }
+  .name .s { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .name[disabled] { opacity: .45; cursor: not-allowed; }
+  .tag { display: inline-block; margin-top: 6px; font-size: 11px; font-weight: 700; color: var(--ok); background: #143326; padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
+  .or { text-align: center; color: var(--muted); font-size: 12px; margin: 4px 0 14px; letter-spacing: .1em; text-transform: uppercase; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; padding: 14px 18px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
+  .bar .btn { width: 100%; max-width: 520px; display: block; margin: 0 auto; font-size: 17px; padding: 17px; }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 2px 2px; }
+
+  .sheet-bg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: flex-end; justify-content: center; z-index: 10; }
+  .sheet { background: var(--panel); width: 100%; max-width: 520px; border-radius: 22px 22px 0 0; padding: 24px 20px calc(20px + env(safe-area-inset-bottom)); animation: up .2s ease-out; }
+  @keyframes up { from { transform: translateY(30px); opacity: 0; } }
+  .sheet h2 { margin: 0 0 4px; font-size: 14px; color: var(--muted); font-weight: 600; }
+  .sheet .who { font-size: 22px; font-weight: 800; letter-spacing: -0.02em; margin: 8px 0 2px; }
+  .sheet .row { display: flex; gap: 10px; margin-top: 22px; }
+  .sheet .row .btn { flex: 1; padding: 16px; }
+
+  .done { text-align: center; padding-top: 30px; }
+  .check { width: 96px; height: 96px; border-radius: 50%; margin: 0 auto 22px; display: grid; place-items: center; background: radial-gradient(circle, #1d5c40, #123a29); box-shadow: 0 0 0 10px #12251c; }
+  .check.warn { background: radial-gradient(circle, #6b5212, #3f300b); box-shadow: 0 0 0 10px #2a210c; }
+  .done h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
+  .ticket { background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); padding: 20px; margin: 22px 0; text-align: left; }
+  .ticket .k { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); }
+  .ticket .v { font-size: 18px; font-weight: 700; margin: 3px 0 14px; }
+  .ticket .v:last-child { margin-bottom: 0; }
+  .ticket .time { font-size: 30px; color: var(--accent-2); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="brand">
+    <div class="brand-mark"></div>
+    <div><div class="brand-name">Vivid Snaps</div><div class="brand-sub">Photo Booth</div></div>
+  </header>
+
+  <div id="loading" class="spinner"></div>
+  <div id="err" class="error" hidden></div>
+
+  <main id="pick" hidden>
+    <div class="hero">
+      <h1>Collect your photo</h1>
+      <p>Choose your department, tap your name, then press OK.</p>
+    </div>
+
+    <div class="card">
+      <label class="label" for="dept"><span class="step-num">1</span>Department</label>
+      <select id="dept" class="field"><option value="">Select your department…</option></select>
+    </div>
+
+    <div class="card" id="nameCard" hidden>
+      <span class="label"><span class="step-num">2</span>Your name</span>
+      <div class="names" id="names"></div>
+    </div>
+
+    <div class="or">or</div>
+    <div class="card">
+      <label class="label" for="q">Search your name</label>
+      <input id="q" class="field" type="search" placeholder="Type at least 2 letters" autocomplete="off">
+      <div class="names" id="results"></div>
+    </div>
+  </main>
+
+  <section id="done" class="done" hidden>
+    <div class="check" id="doneIcon"></div>
+    <h1 id="doneTitle"></h1>
+    <p class="muted" id="doneMsg"></p>
+    <div class="ticket">
+      <div class="k">Name</div><div class="v" id="tName"></div>
+      <div class="k">Department</div><div class="v" id="tDept"></div>
+      <div class="k" id="tTimeLabel">Submitted at</div><div class="v time" id="tTime"></div>
+    </div>
+    <button class="btn btn-ghost" id="again" style="width:100%">Back to the list</button>
+  </section>
+</div>
+
+<div class="bar" id="bar" hidden><button class="btn btn-primary" id="ok" disabled>OK</button></div>
+
+<div class="sheet-bg" id="confirm" hidden>
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h2>Please confirm this is you</h2>
+    <div class="who" id="cName"></div>
+    <div class="muted" id="cDept"></div>
+    <div class="row">
+      <button class="btn btn-ghost" id="cNo">Back</button>
+      <button class="btn btn-primary" id="cYes">Yes, that's me</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TZ = 'Asia/Colombo';
+const fmtTime = (iso) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+const fmtDate = (iso) => new Date(iso).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'short', year: 'numeric' });
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const CHECK = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#7dffc0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+const BANG = '<svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#ffd56b" stroke-width="2.6" stroke-linecap="round"><path d="M12 6v8M12 18h.01"/></svg>';
+
+let data = null, selected = null, busy = false;
+
+async function load() {
+  try {
+    const r = await fetch('/api/people', { cache: 'no-store' });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || 'Could not load');
+    data = j;
+    data.deptById = Object.fromEntries(j.departments.map((d) => [d.id, d]));
+    fillDepartments();
+    $('loading').hidden = true;
+    $('pick').hidden = false;
+    $('bar').hidden = false;
+  } catch (e) {
+    $('loading').hidden = true;
+    showError(e.message + ' — please refresh the page.');
+  }
+}
+
+function showError(msg) { $('err').textContent = msg; $('err').hidden = !msg; }
+
+function fillDepartments() {
+  const sel = $('dept');
+  const groups = {};
+  for (const d of data.departments) (groups[d.group] ||= []).push(d);
+  for (const [g, list] of Object.entries(groups)) {
+    const og = document.createElement('optgroup');
+    og.label = g;
+    for (const d of list) og.append(new Option(d.name, d.id));
+    sel.append(og);
+  }
+}
+
+function nameButton(p, showDept) {
+  const claimedAt = data.claimed[p.id];
+  const sub = [showDept ? data.deptById[p.dept]?.name : '', p.sub].filter(Boolean).join(' · ');
+  const b = document.createElement('button');
+  b.className = 'name' + (selected === p.id ? ' sel' : '');
+  b.dataset.id = p.id;
+  if (claimedAt) b.disabled = true;
+  b.innerHTML = `<span class="dot"></span><span class="t"><div class="n">${esc(p.name)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ''}` +
+    (claimedAt ? `<span class="tag">Collected · ${esc(fmtTime(claimedAt))}</span>` : '') + '</span>';
+  b.onclick = () => select(p.id);
+  return b;
+}
+
+function renderNames() {
+  const dept = $('dept').value;
+  $('nameCard').hidden = !dept;
+  const box = $('names');
+  box.innerHTML = '';
+  if (!dept) return;
+  for (const p of data.people.filter((p) => p.dept === dept)) box.append(nameButton(p, false));
+}
+
+function renderSearch() {
+  const q = $('q').value.trim().toLowerCase();
+  const box = $('results');
+  box.innerHTML = '';
+  if (q.length < 2) return;
+  const hits = data.people.filter((p) => p.name.toLowerCase().includes(q)).slice(0, 25);
+  if (!hits.length) { box.innerHTML = '<div class="empty">No matching name. Try another spelling or pick your department above.</div>'; return; }
+  for (const p of hits) box.append(nameButton(p, true));
+}
+
+function select(id) {
+  selected = id;
+  document.querySelectorAll('.name').forEach((el) => el.classList.toggle('sel', el.dataset.id === id));
+  $('ok').disabled = !id;
+}
+
+$('dept').onchange = () => { select(null); renderNames(); };
+$('q').oninput = renderSearch;
+
+$('ok').onclick = () => {
+  const p = data.people.find((x) => x.id === selected);
+  if (!p) return;
+  $('cName').textContent = p.name;
+  $('cDept').textContent = [data.deptById[p.dept]?.name, p.sub].filter(Boolean).join(' · ');
+  $('confirm').hidden = false;
+};
+$('cNo').onclick = () => { $('confirm').hidden = true; };
+$('confirm').onclick = (e) => { if (e.target === $('confirm')) $('confirm').hidden = true; };
+
+$('cYes').onclick = async () => {
+  if (busy) return;
+  busy = true;
+  $('cYes').textContent = 'Saving…';
+  showError('');
+  try {
+    const r = await fetch('/api/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: selected }) });
+    const j = await r.json();
+    if (r.ok) showDone(j, false);
+    else if (r.status === 409) showDone(j, true);
+    else throw new Error(j.error || 'Something went wrong');
+  } catch (e) {
+    $('confirm').hidden = true;
+    showError(e.message + ' Please try again.');
+    window.scrollTo(0, 0);
+  } finally {
+    busy = false;
+    $('cYes').textContent = "Yes, that's me";
+  }
+};
+
+function showDone(j, already) {
+  $('confirm').hidden = true;
+  $('pick').hidden = true;
+  $('bar').hidden = true;
+  $('done').hidden = false;
+  $('doneIcon').className = 'check' + (already ? ' warn' : '');
+  $('doneIcon').innerHTML = already ? BANG : CHECK;
+  $('doneTitle').textContent = already ? 'Already collected' : "You're all set!";
+  $('doneMsg').textContent = already
+    ? 'A photo was already collected under this name. If that wasn\'t you, please speak to the photo booth team.'
+    : 'Show this screen to the photo booth team to get your photo.';
+  $('tName').textContent = j.person.name;
+  $('tDept').textContent = [j.person.deptName, j.person.sub].filter(Boolean).join(' · ');
+  $('tTimeLabel').textContent = already ? 'Collected at' : 'Submitted at';
+  $('tTime').textContent = j.time ? `${fmtTime(j.time)}` : '—';
+  if (j.time) $('tTime').title = fmtDate(j.time);
+  if (j.time) data.claimed[j.person.id] = j.time;
+  window.scrollTo(0, 0);
+}
+
+$('again').onclick = () => {
+  select(null);
+  $('done').hidden = true;
+  $('pick').hidden = false;
+  $('bar').hidden = false;
+  $('q').value = '';
+  renderNames();
+  renderSearch();
+  load_refresh();
+};
+
+async function load_refresh() {
+  try {
+    const r = await fetch('/api/people', { cache: 'no-store' });
+    if (r.ok) { data.claimed = (await r.json()).claimed; renderNames(); renderSearch(); }
+  } catch {}
+}
+
+load();
+</script>
+</body>
+</html>

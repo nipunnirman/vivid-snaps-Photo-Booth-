@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vivid Snaps · Booth dashboard</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 22px 60px; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+  .top .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .live { display: inline-flex; align-items: center; gap: 7px; font-size: 13px; color: var(--muted); margin-right: 6px; }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 0 rgba(62,207,142,.6); animation: pulse 2s infinite; }
+  .live.off i { background: #d65; animation: none; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(62,207,142,0); } 100% { box-shadow: 0 0 0 0 rgba(62,207,142,0); } }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+  .stat .v { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat.ok .v { color: var(--ok); }
+  .stat.accent .v { color: var(--accent-2); }
+  .progress { height: 8px; background: var(--panel-2); border-radius: 99px; overflow: hidden; margin-bottom: 22px; }
+  .progress div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0; transition: width .5s; }
+
+  .grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .filters { display: grid; grid-template-columns: 1.4fr 1fr .8fr; gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); }
+  .filters .field { padding: 11px 12px; font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
+  td { padding: 11px 14px; border-bottom: 1px solid #26221f; vertical-align: middle; }
+  tr:last-child td { border-bottom: 0; }
+  td .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
+  .pill.yes { background: #143326; color: var(--ok); }
+  .pill.no { background: var(--panel-2); color: var(--muted); }
+  .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .src { font-size: 11px; color: var(--muted); }
+  .scroll { max-height: calc(100vh - 330px); min-height: 300px; overflow: auto; }
+  tr.flash td { animation: flash 2.5s ease-out; }
+  @keyframes flash { from { background: #2d4a1f; } }
+  .count { font-size: 12px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--line); }
+
+  .feed h3, .depts h3 { margin: 0; padding: 14px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); border-bottom: 1px solid var(--line); }
+  .feed ul, .depts ul { list-style: none; margin: 0; padding: 6px 0; }
+  .feed li { padding: 10px 16px; display: flex; justify-content: space-between; gap: 10px; }
+  .feed li .n { font-weight: 600; font-size: 14px; }
+  .feed li .d { font-size: 12px; color: var(--muted); }
+  .feed li .t { font-size: 13px; color: var(--accent-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .depts li { padding: 7px 16px; font-size: 13px; }
+  .depts .row { display: flex; justify-content: space-between; }
+  .depts .mini { height: 4px; background: var(--panel-2); border-radius: 99px; margin-top: 5px; overflow: hidden; }
+  .depts .mini div { height: 100%; background: var(--ok); }
+  .side { display: flex; flex-direction: column; gap: 16px; }
+
+  .login { max-width: 360px; margin: 14vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+  .login h1 { font-size: 22px; margin: 22px 0 6px; }
+  .login form { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
+
+  @media (max-width: 900px) {
+    .grid { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .filters { grid-template-columns: 1fr; }
+    .scroll { max-height: none; }
+    .hide-sm { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="login" id="login">
+  <div class="brand"><div class="brand-mark"></div><div><div class="brand-name">Vivid Snaps</div><div class="brand-sub">Booth dashboard</div></div></div>
+  <h1>Staff sign in</h1>
+  <div class="muted" style="font-size:14px">Enter the admin PIN to see who has collected their photo.</div>
+  <form id="loginForm">
+    <input id="pin" class="field" type="password" inputmode="numeric" placeholder="Admin PIN" autocomplete="current-password" required>
+    <div class="error" id="loginErr" hidden></div>
+    <button class="btn btn-primary" type="submit">Open dashboard</button>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <div class="top">
+    <div class="brand"><div class="brand-mark"></div><div><div class="brand-name">Vivid Snaps</div><div class="brand-sub">Booth dashboard</div></div></div>
+    <div class="actions">
+      <span class="live" id="live"><i></i><span id="liveText">Live</span></span>
+      <a class="btn btn-ghost btn-sm" href="/qr" target="_blank" style="text-decoration:none;color:inherit">QR code</a>
+      <button class="btn btn-ghost btn-sm" id="csv">Export CSV</button>
+      <button class="btn btn-ghost btn-sm" id="logout">Lock</button>
+    </div>
+  </div>
+
+  <div class="error" id="appErr" hidden style="margin-bottom:14px"></div>
+
+  <div class="stats">
+    <div class="stat"><div class="k">Guests</div><div class="v" id="sTotal">–</div></div>
+    <div class="stat ok"><div class="k">Collected</div><div class="v" id="sDone">–</div></div>
+    <div class="stat"><div class="k">Remaining</div><div class="v" id="sLeft">–</div></div>
+    <div class="stat accent"><div class="k">Progress</div><div class="v" id="sPct">–</div></div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="filters">
+        <input id="q" class="field" type="search" placeholder="Search name…">
+        <select id="fDept" class="field"><option value="">All departments</option></select>
+        <select id="fStatus" class="field">
+          <option value="">All</option>
+          <option value="yes">Collected</option>
+          <option value="no">Not yet</option>
+        </select>
+      </div>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Name</th><th class="hide-sm">Department</th><th>Status</th><th>Submitted</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+      <div class="count" id="count"></div>
+    </div>
+
+    <div class="side">
+      <div class="panel feed"><h3>Latest collections</h3><ul id="feed"></ul></div>
+      <div class="panel depts"><h3>By department</h3><ul id="depts"></ul></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const TZ = 'Asia/Colombo';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = (iso) => new Date(iso).toLocaleString('en-US', { timeZone: TZ, month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', second: '2-digit' });
+const fmtShort = (iso) => new Date(iso).toLocaleTimeString('en-US', { timeZone: TZ, hour: 'numeric', minute: '2-digit', second: '2-digit' });
+
+let pin = sessionStorage.getItem('pb-pin') || '';
+let state = null, known = null, timer = null;
+
+async function api(method = 'GET', body) {
+  const r = await fetch('/api/admin', {
+    method, cache: 'no-store',
+    headers: { 'x-admin-pin': pin, ...(body ? { 'Content-Type': 'application/json' } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401) { const e = new Error(j.error || 'Wrong PIN'); e.auth = true; throw e; }
+  if (!r.ok) throw new Error(j.error || 'Server error');
+  return j;
+}
+
+$('loginForm').onsubmit = async (e) => {
+  e.preventDefault();
+  pin = $('pin').value.trim();
+  $('loginErr').hidden = true;
+  try { await refresh(true); } catch (err) { $('loginErr').textContent = err.message; $('loginErr').hidden = false; }
+};
+$('logout').onclick = () => { sessionStorage.removeItem('pb-pin'); location.reload(); };
+
+async function refresh(first) {
+  try {
+    const j = await api();
+    if (first) {
+      sessionStorage.setItem('pb-pin', pin);
+      $('login').hidden = true; $('app').hidden = false;
+      const sel = $('fDept');
+      const groups = {};
+      for (const d of j.departments) (groups[d.group] ||= []).push(d);
+      for (const [g, list] of Object.entries(groups)) {
+        const og = document.createElement('optgroup'); og.label = g;
+        for (const d of list) og.append(new Option(`${d.name} (${d.count})`, d.id));
+        sel.append(og);
+      }
+      clearInterval(timer);
+      timer = setInterval(() => refresh(false), 4000);
+    }
+    const fresh = known ? Object.keys(j.claims).filter((id) => !known.has(id)) : [];
+    known = new Set(Object.keys(j.claims));
+    state = j;
+    state.deptById = Object.fromEntries(j.departments.map((d) => [d.id, d]));
+    render(new Set(fresh));
+    setLive(true);
+    $('appErr').hidden = true;
+  } catch (e) {
+    if (e.auth) {
+      clearInterval(timer);
+      sessionStorage.removeItem('pb-pin');
+      $('app').hidden = true; $('login').hidden = false;
+      if (!first) { $('loginErr').textContent = 'Please sign in again.'; $('loginErr').hidden = false; }
+      throw e;
+    }
+    if (first) throw e;
+    setLive(false);
+    $('appErr').textContent = e.message; $('appErr').hidden = false;
+  }
+}
+
+function setLive(ok) {
+  $('live').classList.toggle('off', !ok);
+  $('liveText').textContent = ok ? 'Live · updated ' + fmtShort(new Date().toISOString()) : 'Reconnecting…';
+}
+
+function render(fresh = new Set()) {
+  const { people, claims, departments, deptById } = state;
+  const total = people.length, done = people.filter((p) => claims[p.id]).length;
+  $('sTotal').textContent = total; $('sDone').textContent = done; $('sLeft').textContent = total - done;
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  $('sPct').textContent = pct + '%'; $('bar').style.width = pct + '%';
+
+  const q = $('q').value.trim().toLowerCase(), fd = $('fDept').value, fs = $('fStatus').value;
+  let list = people.filter((p) =>
+    (!q || p.name.toLowerCase().includes(q)) && (!fd || p.dept === fd) &&
+    (!fs || (fs === 'yes') === Boolean(claims[p.id])));
+  // collected (newest first) on top when showing collected only; otherwise keep list order
+  if (fs === 'yes') list.sort((a, b) => claims[b.id].time.localeCompare(claims[a.id].time));
+
+  $('rows').innerHTML = list.map((p) => {
+    const c = claims[p.id], d = deptById[p.dept];
+    return `<tr class="${fresh.has(p.id) ? 'flash' : ''}">
+      <td><div>${esc(p.name)}</div>${p.sub ? `<div class="sub">${esc(p.sub)}</div>` : ''}</td>
+      <td class="hide-sm">${esc(d?.name)}<div class="sub">${esc(d?.group)}</div></td>
+      <td>${c ? '<span class="pill yes">✓ Collected</span>' : '<span class="pill no">Not yet</span>'}</td>
+      <td class="time">${c ? esc(fmt(c.time)) + `<div class="src">${c.source === 'admin' ? 'marked by staff' : 'via QR'}</div>` : '—'}</td>
+      <td style="text-align:right">${c
+        ? `<button class="btn btn-ghost btn-sm" data-act="reset" data-id="${p.id}">Undo</button>`
+        : `<button class="btn btn-ghost btn-sm" data-act="mark" data-id="${p.id}">Mark</button>`}</td>
+    </tr>`;
+  }).join('') || '<tr><td colspan="5" class="muted">No matches.</td></tr>';
+  $('count').textContent = `Showing ${list.length} of ${total}`;
+
+  const recent = people.filter((p) => claims[p.id]).sort((a, b) => claims[b.id].time.localeCompare(claims[a.id].time)).slice(0, 8);
+  $('feed').innerHTML = recent.map((p) => `<li><div><div class="n">${esc(p.name)}</div><div class="d">${esc(deptById[p.dept]?.name)}</div></div><div class="t">${esc(fmtShort(claims[p.id].time))}</div></li>`).join('')
+    || '<li class="muted" style="font-size:14px">No one yet — waiting for the first scan.</li>';
+
+  $('depts').innerHTML = departments.map((d) => {
+    const n = people.filter((p) => p.dept === d.id && claims[p.id]).length;
+    return `<li><div class="row"><span>${esc(d.name)}</span><span class="muted">${n}/${d.count}</span></div><div class="mini"><div style="width:${(n / d.count) * 100}%"></div></div></li>`;
+  }).join('');
+}
+
+['q', 'fDept', 'fStatus'].forEach((id) => $(id).addEventListener('input', () => render()));
+
+$('rows').onclick = async (e) => {
+  const b = e.target.closest('button[data-act]');
+  if (!b) return;
+  const p = state.people.find((x) => x.id === b.dataset.id);
+  const act = b.dataset.act;
+  if (act === 'reset' && !confirm(`Undo collection for ${p.name}? They will be able to scan again.`)) return;
+  if (act === 'mark' && !confirm(`Mark ${p.name} as collected now?`)) return;
+  b.disabled = true;
+  try { await api('POST', { action: act, id: p.id }); await refresh(false); }
+  catch (err) { alert(err.message); b.disabled = false; }
+};
+
+$('csv').onclick = () => {
+  const { people, claims, deptById } = state;
+  const rows = [['Name', 'Department', 'Group', 'Details', 'Status', 'Submitted (Sri Lanka time)', 'Source']];
+  for (const p of people) {
+    const c = claims[p.id], d = deptById[p.dept];
+    rows.push([p.name, d?.name, d?.group, p.sub, c ? 'Collected' : 'Not yet', c ? fmt(c.time) : '', c ? (c.source === 'admin' ? 'Staff' : 'QR') : '']);
+  }
+  const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv' }));
+  a.download = `photo-booth-collections-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+};
+
+if (pin) refresh(true).catch(() => {});
+</script>
+</body>
+</html>

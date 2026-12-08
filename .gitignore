@@ -1,0 +1,5 @@
+node_modules/
+data/claims.local.json
+.vercel
+.env*
+.DS_Store
