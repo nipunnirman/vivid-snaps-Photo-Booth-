@@ -16,7 +16,7 @@
   @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(62,207,142,0); } 100% { box-shadow: 0 0 0 0 rgba(62,207,142,0); } }
 
   .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-  .stat { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+  .stat { box-shadow: var(--shadow); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
   .stat .k { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
   .stat .v { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; font-variant-numeric: tabular-nums; }
   .stat.ok .v { color: var(--ok); }
@@ -25,22 +25,22 @@
   .progress div { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); width: 0; transition: width .5s; }
 
   .grid { display: grid; grid-template-columns: 1fr 320px; gap: 16px; align-items: start; }
-  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .panel { box-shadow: var(--shadow); background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
   .filters { display: grid; grid-template-columns: 1.4fr 1fr .8fr; gap: 10px; padding: 14px; border-bottom: 1px solid var(--line); }
   .filters .field { padding: 11px 12px; font-size: 14px; }
   table { width: 100%; border-collapse: collapse; font-size: 14px; }
   th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 600; padding: 10px 14px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: var(--panel); }
-  td { padding: 11px 14px; border-bottom: 1px solid #26221f; vertical-align: middle; }
+  td { padding: 11px 14px; border-bottom: 1px solid var(--line); vertical-align: middle; }
   tr:last-child td { border-bottom: 0; }
   td .sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
   .pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 4px 9px; border-radius: 99px; white-space: nowrap; }
-  .pill.yes { background: #143326; color: var(--ok); }
+  .pill.yes { background: #e7f6ee; color: var(--ok); }
   .pill.no { background: var(--panel-2); color: var(--muted); }
   .time { font-variant-numeric: tabular-nums; white-space: nowrap; }
   .src { font-size: 11px; color: var(--muted); }
   .scroll { max-height: calc(100vh - 330px); min-height: 300px; overflow: auto; }
   tr.flash td { animation: flash 2.5s ease-out; }
-  @keyframes flash { from { background: #2d4a1f; } }
+  @keyframes flash { from { background: #dcf3e7; } }
   .count { font-size: 12px; color: var(--muted); padding: 10px 14px; border-top: 1px solid var(--line); }
 
   .feed h3, .depts h3 { margin: 0; padding: 14px 16px; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); border-bottom: 1px solid var(--line); }
@@ -55,7 +55,7 @@
   .depts .mini div { height: 100%; background: var(--ok); }
   .side { display: flex; flex-direction: column; gap: 16px; }
 
-  .login { max-width: 360px; margin: 14vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+  .login { box-shadow: var(--shadow); max-width: 360px; margin: 14vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
   .login h1 { font-size: 22px; margin: 22px 0 6px; }
   .login form { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
 
@@ -66,12 +66,34 @@
     .scroll { max-height: none; }
     .hide-sm { display: none; }
   }
+  @media (max-width: 700px) {
+    .wrap { padding: 16px 12px 40px; }
+    .top { margin-bottom: 14px; }
+    .top .actions { width: 100%; }
+    .top .actions .btn { flex: 1; text-align: center; }
+    .live { width: 100%; margin: 0 0 4px; }
+    .stats { gap: 8px; }
+    .stat { padding: 12px 14px; }
+    .stat .v { font-size: 26px; }
+    .progress { margin-bottom: 14px; }
+    .filters { padding: 12px; }
+    thead { display: none; }
+    table, tbody, tr, td { display: block; width: 100%; }
+    tr { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+    tr:last-child { border-bottom: 0; }
+    td { padding: 0; border: 0 !important; width: auto; }
+    td:nth-child(1) { grid-column: 1; grid-row: 1; font-weight: 600; }
+    td:nth-child(3) { grid-column: 2; grid-row: 1; text-align: right; }
+    td:nth-child(4) { grid-column: 1; grid-row: 2; font-size: 13px; color: var(--muted); }
+    td:nth-child(5) { grid-column: 2; grid-row: 2; }
+    .login { margin: 8vh 14px 0; padding: 22px; }
+  }
 </style>
 </head>
 <body>
 
 <div class="login" id="login">
-  <div class="brand"><div class="brand-logo"><img class="logo" src="/logo.png" alt="Vivid Snaps"><div class="brand-sub">Booth dashboard</div></div></div>
+  <div class="brand"><div class="brand-logo"><img class="logo" src="/logo-dark.png" alt="Vivid Snaps"><div class="brand-sub">Booth dashboard</div></div></div>
   <h1>Staff sign in</h1>
   <div class="muted" style="font-size:14px">Enter the admin PIN to see who has collected their photo.</div>
   <form id="loginForm">
@@ -83,7 +105,7 @@
 
 <div class="wrap" id="app" hidden>
   <div class="top">
-    <div class="brand"><div class="brand-logo"><img class="logo" src="/logo.png" alt="Vivid Snaps"><div class="brand-sub">Booth dashboard</div></div></div>
+    <div class="brand"><div class="brand-logo"><img class="logo" src="/logo-dark.png" alt="Vivid Snaps"><div class="brand-sub">Booth dashboard</div></div></div>
     <div class="actions">
       <span class="live" id="live"><i></i><span id="liveText">Live</span></span>
       <a class="btn btn-ghost btn-sm" href="/qr" target="_blank" style="text-decoration:none;color:inherit">QR code</a>
